@@ -73,16 +73,32 @@ public class DictionaryLoader {
         return key.toString();
     }
 
+    static String prefix(String token) {
+        return token.substring(0, wordStart(token));
+    }
+
+    static String suffix(String token) {
+        return token.substring(wordEnd(token));
+    }
+
     private static String normalizeWord(String token) {
+        return token.substring(wordStart(token), wordEnd(token)).toLowerCase(Locale.ROOT);
+    }
+
+    private static int wordStart(String token) {
         int start = 0;
-        int end = token.length();
-        while (start < end && !isWordChar(token.charAt(start))) {
+        while (start < token.length() && !isWordChar(token.charAt(start))) {
             start++;
         }
-        while (end > start && !isWordChar(token.charAt(end - 1))) {
+        return start;
+    }
+
+    private static int wordEnd(String token) {
+        int end = token.length();
+        while (end > 0 && !isWordChar(token.charAt(end - 1))) {
             end--;
         }
-        return token.substring(start, end).toLowerCase(Locale.ROOT);
+        return Math.max(end, wordStart(token));
     }
 
     private static boolean isWordChar(char c) {

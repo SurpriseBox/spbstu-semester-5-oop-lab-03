@@ -17,10 +17,10 @@ public class Translator {
         StringBuilder result = new StringBuilder();
         int index = 0;
         while (index < tokens.length) {
-            int matchLength = longestMatch(tokens, index);
+            int matchLength = getLongestMatchLength(tokens, index);
             if (matchLength > 0) {
                 String key = DictionaryLoader.phraseKey(tokens, index, index + matchLength);
-                append(result, dictionary.get(key));
+                append(result, preservePunctuation(tokens, index, matchLength, dictionary.get(key)));
                 index += matchLength;
             } else {
                 append(result, tokens[index]);
@@ -30,18 +30,31 @@ public class Translator {
         return result.toString();
     }
 
-    private int longestMatch(String[] tokens, int start) {
+    private int getLongestMatchLength(String[] tokens, int start) {
         int best = 0;
-        for (int end = start + 1; end <= tokens.length; end++) {
-            String key = DictionaryLoader.phraseKey(tokens, start, end);
+        for (int length = 1; start + length <= tokens.length; length++) {
+            if (length > 1 && hasPunctuationBetween(tokens[start + length - 2], tokens[start + length - 1])) {
+                break;
+            }
+            String key = DictionaryLoader.phraseKey(tokens, start, start + length);
             if (key.isEmpty()) {
                 break;
             }
             if (dictionary.containsKey(key)) {
-                best = end - start;
+                best = length;
             }
         }
         return best;
+    }
+
+    private static boolean hasPunctuationBetween(String previous, String next) {
+        return !DictionaryLoader.suffix(previous).isEmpty() || !DictionaryLoader.prefix(next).isEmpty();
+    }
+
+    private static String preservePunctuation(String[] tokens, int start, int length, String translation) {
+        return DictionaryLoader.prefix(tokens[start])
+                + translation
+                + DictionaryLoader.suffix(tokens[start + length - 1]);
     }
 
     private static void append(StringBuilder result, String part) {
